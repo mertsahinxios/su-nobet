@@ -31,7 +31,7 @@ const ornekEposta = (kime, konu, yazi, dugme, is) => `
 // ---------- Giriş ----------
 
 function girisEkrani() {
-  const denemeler = [["nurten", "Yönetici"], ["serkan", "Teknisyen"], ["ines", "Otel"], ["levent", "Su idaresi"]];
+  const denemeler = [["mert", "Yönetici"], ["serkan", "Teknisyen"], ["ines", "Otel"], ["levent", "Su idaresi"]];
   KISILER.filter((k) => k.yeni && k.sifre).forEach((k) => denemeler.push([k.id, ilkAd(k)]));
   return formSayfasi(`
     <form class="kart form-karti giris" onsubmit="girisYap(event)">
@@ -39,8 +39,8 @@ function girisEkrani() {
       <h1>SU-NÖBET</h1>
       <p>Su Tüketimi Kaçak Bildirim Sistemi</p>
       <div class="alanlar">
-        ${alan("kullanici", "Kullanıcı adı ya da e-posta", "nurten")}
-        ${sifreAlani("sifre", "Şifre", "demo1234")}
+        ${alan("kullanici", "Kullanıcı adı ya da e-posta", "mert")}
+        ${sifreAlani("sifre", "Şifre", "beykent123.")}
       </div>
       <div class="giris-alti">
         <label class="onay"><input type="checkbox" id="hatirla" checked>Beni hatırla</label>
@@ -189,7 +189,7 @@ function kayitBitir() {
   if (kayit.yol === "yeni") {
     tesis = "tesis" + (Object.keys(TESISLER).length + 1);
     rol = "yonetici";
-    TESISLER[tesis] = { ad: kayit.tesis, tip: kayit.tip, sehir: kayit.sehir, davet: kodUret("TSS-"), acil: 500, hatirlat: 2, eposta: true, geceSessiz: false, tatiller: [] };
+    TESISLER[tesis] = { ad: kayit.tesis, tip: kayit.tip, sehir: kayit.sehir, davet: kodUret("TSS-"), acil: 500, hatirlat: 2, eposta: true, sms: true, geceSessiz: false, tatiller: [] };
   }
   const kisi = { id: bosKullaniciAdi(ad), ad, eposta, rol, tesisler: [tesis], tel: "", son: "", sifre, yeni: true };
   KISILER.push(kisi);
@@ -300,7 +300,7 @@ function sifreUnuttumEkrani() {
       ${simge("kilit", 60)}
       <h1>Şifreni mi unuttun?</h1>
       <p>E-postanı yaz, yeni şifre belirlemen için bağlantı gönderelim.</p>
-      <div class="alanlar">${alan("unutan", "E-posta", "", 'type="email" placeholder="nurten@kampus.example"')}</div>
+      <div class="alanlar">${alan("unutan", "E-posta", "", 'type="email" placeholder="mert@kampus.example"')}</div>
       <div class="mesaj" id="mesaj" role="alert"></div>
       <button class="dugme genis">Bağlantı gönder</button>
       <a class="link" href="#giris">Vazgeç</a>
@@ -356,7 +356,7 @@ function sifreBelirle(olay) {
 
 function gizlilikEkrani() {
   const maddeler = [
-    ["Ne tutuyoruz?", "Adını, e-postanı, kullanıcı adını ve istersen iş telefonunu. Sayaçlardan yalnızca bina bazında su miktarı gelir, kimin su kullandığı bilinmez."],
+    ["Ne tutuyoruz?", "Adını, e-postanı, kullanıcı adını ve istersen iş telefonunu. Telefonun acil uyarıları SMS ile göndermek için kullanılır. Sayaçlardan yalnızca bina bazında su miktarı gelir, kimin su kullandığı bilinmez."],
     ["Neden?", "Giriş yapabilmen, işin kime verildiğinin görünmesi ve uyarının sana ulaşması için. Başka bir amaçla kullanılmaz, reklam yoktur."],
     ["Kim görür?", "Tesisindeki yönetici ve teknisyenler adını ve iş telefonunu görür. Su idaresi yalnızca yöneticilerin adını ve telefonunu görür."],
     ["Ne zaman silinir?", "Hesabın kapatılınca e-postan ve telefonun silinir. Yaptığın işlerin kaydı, arıza geçmişi bozulmasın diye adınla kalır, istersen adın da silinir."],

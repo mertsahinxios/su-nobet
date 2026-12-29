@@ -82,7 +82,8 @@ function alarmEkrani(id) {
     alarmFormu.sayilar = Object.fromEntries(DUZEYLER.map((d) => [d.id, gelecekUyarilar(s, duzeySiniri(s, d.id)).length]));
   }
   const f = alarmFormu, kilitli = ben.rol !== "yonetici";
-  const sorumlu = kisiBul(s.sorumlu), nasil = TESISLER[s.tesis].eposta ? "uygulamadan ve e-postayla" : "uygulamadan";
+  const sorumlu = kisiBul(s.sorumlu), t = TESISLER[s.tesis];
+  const nasil = (t.eposta ? "uygulamadan ve e-postayla" : "uygulamadan") + (t.sms ? ", acilse SMS ile de" : "");
   return `
     <div class="ortala">
       ${geri("sayac/" + id, temiz(s.ad))}
@@ -271,7 +272,7 @@ function genelKaydet() {
 }
 
 function bildirimAyari() {
-  const t = tesisim(), ornek = benimUyarilarim().find((u) => (u.postalar || []).length);
+  const t = tesisim(), ornek = benimUyarilarim().find((u) => (u.postalar || []).some((p) => p.sms.length));
   const satir = (id, ad, yazi, sag) => `<div class="ayar"><label for="${id}"><span class="kalin">${ad}</span><span class="kucuk gri">${yazi}</span></label>${sag}</div>`;
   const sayiKutusu = (id, x, birim) => `<span class="sayi"><input class="giris-kutusu" id="${id}" value="${x}" inputmode="numeric" autocomplete="off"><span class="birim">${birim}</span></span>`;
   return `
@@ -280,10 +281,11 @@ function bildirimAyari() {
         ${satir("acil", "Acil sayılan kaçak", "Saatte bundan fazla su boşa akıyorsa uyarı en üste çıkar", sayiKutusu("acil", t.acil, "litre"))}
         ${satir("hatirlat", "Hatırlatma", "Bu süre kimse bakmazsa yöneticiye yeniden haber verilir", sayiKutusu("hatirlat", t.hatirlat, "saat"))}
         ${satir("eposta", "E-posta", "Uyarı yöneticiye ve sayacın sorumlusuna e-postayla da gelir", anahtar("eposta", t.eposta, "E-posta"))}
+        ${satir("sms", "SMS", "Acil uyarı, telefonu yazılı kişilere SMS ile de gider", anahtar("sms", t.sms, "SMS"))}
         ${satir("gece-sessiz", "Gece yalnızca acil olanlar", "22.00 ile 07.00 arasında diğer uyarılar sabaha kalır", anahtar("gece-sessiz", t.geceSessiz, "Gece yalnızca acil olanlar"))}
       </div>
       ${kaydetSatiri("bildirimKaydet()")}
-      <p class="bilgi-yazisi">E-postayı agent gönderir, gösterimde gerçekten gitmez. ${ornek ? `<a href="#eposta/${ornek.id}">Örneğine bak ›</a>` : ""}</p>
+      <p class="bilgi-yazisi">E-postayı ve SMS’i agent gönderir, gösterimde gerçekten gitmez. ${ornek ? `<a href="#eposta/${ornek.id}">Örneğine bak ›</a>` : ""}</p>
     </section>`;
 }
 
@@ -291,7 +293,7 @@ function bildirimKaydet() {
   const acil = Number(deger("acil")), hatirlat = Number(deger("hatirlat"));
   if (!(acil >= 1) || !Number.isInteger(acil)) return hata("Acil sayılan kaçak için bir sayı yaz.");
   if (!(hatirlat >= 1) || !Number.isInteger(hatirlat)) return hata("Hatırlatma için bir sayı yaz.");
-  Object.assign(tesisim(), { acil, hatirlat, eposta: kutu("eposta").checked, geceSessiz: kutu("gece-sessiz").checked });
+  Object.assign(tesisim(), { acil, hatirlat, eposta: kutu("eposta").checked, sms: kutu("sms").checked, geceSessiz: kutu("gece-sessiz").checked });
   kaydet();
   mesaj("Kaydedildi.");
 }

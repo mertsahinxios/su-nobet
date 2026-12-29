@@ -20,7 +20,7 @@ let verilen = null;                      // yeni verilen kullanıcı adı ve şi
 // ---------- Tarayıcıya kaydetme ----------
 // Ortak veritabanı (Firestore) bağlanana kadar yazılanlar kullanılan tarayıcıda saklanır.
 
-const DEPO = "su-nobet-1";
+const DEPO = "su-nobet-2";
 
 function kaydet() {
   const yeniOlcumler = {};

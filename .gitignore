@@ -3,3 +3,4 @@ python/agent.db
 python/agent_ayar.json
 python/eposta_ayar.json
 .firebase/
+python/sms_ayar.json

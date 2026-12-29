@@ -277,7 +277,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--mavi); }
 .ayar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 15px 0; }
 .ayar + .ayar { border-top: 1px solid var(--cizgi); }
 .ayar label { flex: 1; }
-.ayar label .kucuk { display: block; }
+.ayar label .kucuk, .ileride .kucuk { display: block; }
 .ayar .giris-kutusu { width: 300px; }
 .ayar input:disabled, .ayar .giris-kutusu:disabled { opacity: 0.6; }
 .ayar .sayi { display: flex; align-items: center; gap: 10px; }
@@ -299,6 +299,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--mavi); }
 article.eposta { margin: 0 auto; }
 article.eposta dl { margin-top: 0; padding-top: 0; border-top: 0; }
 article.eposta + article.eposta { margin-top: 20px; }
+article.sms p { margin-bottom: 0; }
 .adimlar .icerik .kucuk a { color: var(--mavi); }
 .basla { list-style: none; }
 

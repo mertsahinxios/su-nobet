@@ -11,13 +11,15 @@ from statistics import median
 
 import agent as agent_modulu
 import eposta
+import sms
 from agent import Agent
 from aktarim import dosya_oku
-from deneme_sunucusu import ORNEK_SAYACLAR, TEKNISYEN, YONETICI, DenemeSunucusu
+from deneme_sunucusu import ORNEK_SAYACLAR, TEKNISYEN, TEKNISYEN_TEL, YONETICI, YONETICI_TEL, DenemeSunucusu
 from kurallar import SAAT, SINIRLAR, uyarilari_bul
 from mesaj_oku import MesajHatasi, mesaj_oku
 from ornek_veri import BASLANGIC, SENARYOLAR, baslangic, normal_veri, senaryo_verisi
 from sahte_posta import SahtePosta
+from sahte_sms import SahteSms
 
 
 def bulunma_suresi(kod, tohum=101):
@@ -236,6 +238,23 @@ class AgentTestleri(unittest.TestCase):
         self.assertEqual(git(26, 16), [("Spor salonu: Birden çok su akmaya başladı", ikisi)])
         self.assertEqual(git(27, 23), [])
         print("TV-20: acil uyarı hemen, diğeri sabah 07.00'de gitti, hatırlatma 2 saat sonra geldi. Bağlantı yokken bekledi, bir kez gitti")
+
+    def test_TV20_sms(self):
+        """Aynı iki uyarı: SMS yalnızca acil olanda gider. Servis kapalıyken bekler, açılınca bir kez gider."""
+        servis = SahteSms().baslat()
+        ayar = {"adres": "http://localhost:9", "baslik": "SU-NOBET", "anahtar": ""}
+        eski, sms.ayar_oku = sms.ayar_oku, lambda: ayar
+        self.addCleanup(lambda: (setattr(sms, "ayar_oku", eski), servis.kapat()))
+        self.kur(ORNEK_SAYACLAR[:4])
+        self.calistir(BASLANGIC, 22 * 24 + 7)                                  # 22 Aralık 06.00, servise ulaşılamıyor
+        self.assertEqual(servis.gelenler, [])
+        ayar["adres"] = servis.adres
+        self.calistir(datetime(2026, 12, 22, 7), 5)
+        self.assertEqual([s["numaralar"] for s in servis.gelenler], [[YONETICI_TEL, TEKNISYEN_TEL], [YONETICI_TEL]])
+        ilk, hatirlatma = (s["mesaj"] for s in servis.gelenler)
+        self.assertEqual(ilk, "SU-NOBET acil. Muhendislik binasi: Birden cok su akmaya basladi. Yer: Bodrum, asansorun arkasi. su-nobet.web.app")
+        self.assertTrue(hatirlatma.startswith("SU-NOBET hatirlatma. Muhendislik") and max(len(ilk), len(hatirlatma)) <= 160)
+        print("TV-20: SMS yalnızca acil uyarıda gitti. Servis kapalıyken bekledi, açılınca bir kez gitti")
 
 
 class SayacMesajlari(unittest.TestCase):

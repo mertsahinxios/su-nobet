@@ -202,6 +202,10 @@ function hesabimEkrani() {
         ${ben.rol === "izleyen" ? "" : `<div class="ayar">
           <label for="ben-haber"><span class="kalin">E-postayla haber</span><span class="kucuk gri">Yeni uyarılar e-postana da gelsin</span></label>
           ${anahtar("ben-haber", !ben.epostaKapali, "E-postayla haber")}
+        </div>
+        <div class="ayar">
+          <label for="ben-sms"><span class="kalin">SMS ile haber</span><span class="kucuk gri">Acil uyarılar telefonuna da gelsin</span></label>
+          ${anahtar("ben-sms", !ben.smsKapali, "SMS ile haber")}
         </div>`}
         <div class="dugmeler alt-kart"><button class="dugme" onclick="bilgimiKaydet()">Kaydet</button><span id="bilgi-sonuc" role="status"></span></div>
       </div>
@@ -222,7 +226,7 @@ function bilgimiKaydet() {
   if (eposta && !epostaUygun(eposta)) return hata("E-posta adresini kontrol et.", "bilgi-sonuc");
   if (eposta && baskasi && baskasi !== ben) return hata("Bu e-posta başka bir hesapta var.", "bilgi-sonuc");
   if (!telefonUygun(deger("ben-tel"))) return hata("Telefonu eksiksiz yaz.", "bilgi-sonuc");
-  Object.assign(ben, { eposta, tel: deger("ben-tel"), epostaKapali: Boolean(kutu("ben-haber") && !kutu("ben-haber").checked) });
+  Object.assign(ben, { eposta, tel: deger("ben-tel"), epostaKapali: Boolean(kutu("ben-haber") && !kutu("ben-haber").checked), smsKapali: Boolean(kutu("ben-sms") && !kutu("ben-sms").checked) });
   kaydet();
   mesaj("Kaydedildi.", "bilgi-sonuc");
 }

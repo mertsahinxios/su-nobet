@@ -72,7 +72,7 @@ function saatKutusu() {
   const sessiz = (u) => haberSaati(suAn, acilMi(u), sayacBul(u.sayac).tesis) > suAn;
   const benimki = yeniGelenler.filter((u) => !sessiz(u) && benimUyarilarim().includes(u));
   return `
-    ${benimki.map((u) => `<a class="gelen-uyari" href="#uyari/${u.id}" role="status">${simge("zil", 26, "#d21f13")}<span><b>${temiz(sayacAdi(sayacBul(u.sayac)))}</b>${temiz(u.ne)}${(u.postalar || []).length && ben.rol !== "izleyen" ? `<span class="kucuk gri">E-posta: ${kisiAdlari(u.postalar[0].kime)}</span>` : ""}</span></a>`).join("")}
+    ${benimki.map((u) => `<a class="gelen-uyari" href="#uyari/${u.id}" role="status">${simge("zil", 26, "#d21f13")}<span><b>${temiz(sayacAdi(sayacBul(u.sayac)))}</b>${temiz(u.ne)}${(u.postalar || []).length && ben.rol !== "izleyen" ? `<span class="kucuk gri">${kimeGitti(u.postalar[0])}</span>` : ""}</span></a>`).join("")}
     <div class="saat-kutusu">
       <span>Örnek saat <b>${ikiHane(suAn % 24)}.${ikiHane(dakika)}</b></span>
       <button onclick="saatIlerlet()" ${suAn >= SON_SAAT ? "disabled" : ""}>${suAn >= SON_SAAT ? "Örnek veri bitti" : "1 saat ilerlet"}</button>

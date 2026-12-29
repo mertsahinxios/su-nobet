@@ -1,4 +1,4 @@
-"""SU-NÖBET agent'ı: sayaçları saat başı okur, kurallara bakar, ölçümleri sunucuya, uyarıları e-postayla gönderir.
+"""SU-NÖBET agent'ı: sayaçları saat başı okur, kurallara bakar, ölçümleri sunucuya, uyarıları e-posta ve SMS ile gönderir.
 
 Sayacın içine kurulmaz. Sayacın yanındaki küçük bir bilgisayarda (örneğin Raspberry Pi) çalışır,
 sayaca M-Bus kablosuyla bağlanır. Sayacın kendi yazılımına dokunmaz, yalnızca endeksi sorar.
@@ -7,6 +7,7 @@ sayaca M-Bus kablosuyla bağlanır. Sayacın kendi yazılımına dokunmaz, yaln�
     python3 agent.py --oku               bütün sayaçları bir kez okuyup ekrana yazar
     python3 agent.py --durum             bekleyen ölçüm var mı, en son ne zaman gönderildi
     python3 agent.py --eposta ADRES      bu adrese bir deneme e-postası gönderir
+    python3 agent.py --sms NUMARA        bu numaraya bir deneme SMS'i gönderir
     python3 agent.py                     çalışmaya başlar, her saat başı okur
     python3 agent.py --hizli             deneme için: hazır dosyadaki bütün saatleri beklemeden oynatır
 """
@@ -22,6 +23,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import eposta
+import sms
 from kurallar import SINIRLAR, Gecmis, uyarilari_bul
 from mesaj_oku import mesaj_oku
 
@@ -86,7 +88,7 @@ class Agent:
             CREATE TABLE IF NOT EXISTS uyari (sayac TEXT, kural TEXT, baslangic TEXT, gelis TEXT, neden TEXT,
                                               gonderildi INTEGER DEFAULT 0, acil INTEGER, posta TEXT, hatirlatildi INTEGER DEFAULT 0,
                                               PRIMARY KEY (sayac, kural, gelis));
-            CREATE TABLE IF NOT EXISTS posta (no INTEGER PRIMARY KEY, kime TEXT, konu TEXT, metin TEXT, zamani TEXT);
+            CREATE TABLE IF NOT EXISTS posta (no INTEGER PRIMARY KEY, tur TEXT, kime TEXT, konu TEXT, metin TEXT, zamani TEXT);
             CREATE TABLE IF NOT EXISTS bilgi (ad TEXT PRIMARY KEY, deger TEXT);""")
         self.gecmisler = {}
         self.acik = {}                 # sayaçların kapanmamış uyarısı, her gönderimde sunucudan yenilenir
@@ -178,10 +180,10 @@ class Agent:
                 self.postaya_koy(sayac, u, zaman, gecmis)
         return yeni
 
-    # --- e-posta ---
+    # --- e-posta ve SMS ---
 
     def postaya_koy(self, sayac, u, zaman, gecmis):
-        """Yeni uyarının e-postasını sıraya koyar. Aynı sayaçta açık uyarı varsa yalnızca acil olan yenisi postalanır."""
+        """Yeni uyarının e-postasını, acilse SMS'ini de sıraya koyar. Aynı sayaçta açık uyarı varsa yalnızca acil olan yenisi postalanır."""
         bildirim = self.ayar.get("bildirim", {})
         saatler = [t for t in gecmis.olcum if u["baslangic"] <= t < u["gelis"]]
         fazla = sum(gecmis.olcum[t] - (gecmis.normal(t) or 0) for t in saatler) / max(1, len(saatler))
@@ -194,7 +196,9 @@ class Agent:
         self.db.execute("UPDATE uyari SET acil = ?, posta = ? WHERE sayac = ? AND kural = ? AND gelis = ?",
                         [acil, posta.isoformat(), sayac["kod"], u["kural"], u["gelis"].isoformat()])
         if bildirim.get("eposta") and sayac.get("haber"):
-            self.posta_ekle(sayac["haber"], eposta.uyari_yazisi(self.ayar["tesis"], sayac, u, acil), posta)
+            self.posta_ekle("eposta", sayac["haber"], *eposta.uyari_yazisi(self.ayar["tesis"], sayac, u, acil), posta)
+        if acil and bildirim.get("sms") and sayac.get("telefon"):
+            self.posta_ekle("sms", sayac["telefon"], "", sms.uyari_yazisi(sayac, u), posta)
 
     def haber_saati(self, zaman, acil):
         """Gece 22.00 ile 07.00 arasında yalnızca acil olanlar gider, diğerleri sabahı bekler."""
@@ -202,13 +206,13 @@ class Agent:
             return zaman
         return zaman.replace(hour=7) + timedelta(days=zaman.hour >= 22)
 
-    def posta_ekle(self, kime, yazi, zamani):
-        self.db.execute("INSERT INTO posta (kime, konu, metin, zamani) VALUES (?, ?, ?, ?)", [json.dumps(kime), *yazi, zamani.isoformat()])
+    def posta_ekle(self, tur, kime, konu, metin, zamani):
+        self.db.execute("INSERT INTO posta (tur, kime, konu, metin, zamani) VALUES (?, ?, ?, ?, ?)", [tur, json.dumps(kime), konu, metin, zamani.isoformat()])
 
     def hatirlat(self, zaman):
-        """İlk e-postadan sonra belirlenen süre boyunca kimse bakmadıysa yöneticiye bir kez daha yazar."""
+        """İlk haberden sonra belirlenen süre boyunca kimse bakmadıysa yöneticiye bir kez daha yazar."""
         bildirim = self.ayar.get("bildirim", {})
-        if not bildirim.get("eposta"):
+        if not (bildirim.get("eposta") or bildirim.get("sms")):
             return
         son = (zaman - timedelta(hours=bildirim["hatirlat"])).isoformat()
         for sayac in self.ayar["sayaclar"]:
@@ -220,28 +224,38 @@ class Agent:
                                 [*anahtar, son]).fetchone()
             if u:
                 uyari = {"kural": acik["kural"], "baslangic": datetime.fromisoformat(u[0]), "neden": u[1]}
-                yazi = eposta.uyari_yazisi(self.ayar["tesis"], sayac, uyari, hatirlatma=True)
-                self.posta_ekle(self.ayar["yoneticiler"], yazi, self.haber_saati(zaman, u[2]))
+                posta = self.haber_saati(zaman, u[2])
+                if bildirim.get("eposta"):
+                    self.posta_ekle("eposta", self.ayar["yoneticiler"], *eposta.uyari_yazisi(self.ayar["tesis"], sayac, uyari, hatirlatma=True), posta)
+                if u[2] and bildirim.get("sms") and self.ayar.get("yonetici_telefonlari"):
+                    self.posta_ekle("sms", self.ayar["yonetici_telefonlari"], "", sms.uyari_yazisi(sayac, uyari, hatirlatma=True), posta)
                 self.db.execute("UPDATE uyari SET hatirlatildi = 1 WHERE sayac = ? AND kural = ? AND gelis = ?", anahtar)
 
     def posta_yolla(self, zaman):
-        """Sıradaki e-postaları gönderir. Gidemeyen sırada bekler, bir günden eski kalan artık gönderilmez."""
+        """Sıradaki e-postaları ve SMS'leri gönderir. Gidemeyen sırada bekler, bir günden eski kalan artık gönderilmez."""
         self.db.execute("DELETE FROM posta WHERE zamani < ?", [(zaman - timedelta(days=1)).isoformat()])
-        bekleyen = self.db.execute("SELECT no, kime, konu, metin FROM posta WHERE zamani <= ? ORDER BY no", [zaman.isoformat()]).fetchall()
-        ayar = eposta.ayar_oku() if bekleyen else None
+        self.sirayi_gonder("eposta", "E-posta", eposta.ayar_oku, zaman)
+        self.sirayi_gonder("sms", "SMS", sms.ayar_oku, zaman)
+        self.db.commit()
+
+    def sirayi_gonder(self, tur, ad, ayar_oku, zaman):
+        bekleyen = self.db.execute("SELECT no, kime, konu, metin FROM posta WHERE tur = ? AND zamani <= ? ORDER BY no", [tur, zaman.isoformat()]).fetchall()
+        ayar = ayar_oku() if bekleyen else None
         if bekleyen and not ayar:
-            print("E-posta gönderilemedi: eposta_ayar.json dosyası yok.")
+            print(f"{ad} gönderilemedi: {tur}_ayar.json dosyası yok.")
         for no, kime, konu, metin in bekleyen if ayar else []:
             try:
-                eposta.gonder(ayar, json.loads(kime), konu, metin)
-                print(f"{zaman:%d.%m %H.%M}  e-posta gitti: {konu}")
+                if tur == "sms":
+                    sms.gonder(ayar, json.loads(kime), metin)
+                else:
+                    eposta.gonder(ayar, json.loads(kime), konu, metin)
+                print(f"{zaman:%d.%m %H.%M}  {ad} gitti: {konu or metin}")
             except smtplib.SMTPRecipientsRefused:
                 print("E-posta adresi kabul edilmedi:", ", ".join(json.loads(kime)))
             except OSError as h:
-                print("E-posta gönderilemedi, bir sonraki saat yeniden denenecek:", h)
+                print(f"{ad} gönderilemedi, bir sonraki saat yeniden denenecek:", h)
                 break
             self.db.execute("DELETE FROM posta WHERE no = ?", [no])
-        self.db.commit()
 
     def tur(self, zaman):
         """Bir saat başında yapılan bütün iş."""
@@ -267,7 +281,7 @@ class Agent:
         bekleyen = self.db.execute("SELECT COUNT(*) FROM olcum WHERE gonderildi = 0").fetchone()[0]
         son = self.db.execute("SELECT deger FROM bilgi WHERE ad = 'son_gonderim'").fetchone()
         print(f"Agent {self.ayar.get('agent', 'kurulmamış')}, sürüm {SURUM}")
-        print(f"Bekleyen ölçüm: {bekleyen}, bekleyen e-posta: {self.db.execute('SELECT COUNT(*) FROM posta').fetchone()[0]}")
+        print(f"Bekleyen ölçüm: {bekleyen}, bekleyen e-posta ve SMS: {self.db.execute('SELECT COUNT(*) FROM posta').fetchone()[0]}")
         print(f"Son gönderim: {datetime.fromisoformat(son[0]):%d.%m %H.%M}" if son else "Son gönderim: hiç")
         for sayac in self.ayar.get("sayaclar", []):
             o = self.db.execute("SELECT saat, endeks FROM olcum WHERE sayac = ? ORDER BY saat DESC LIMIT 1", [sayac["kod"]]).fetchone()
@@ -281,6 +295,7 @@ def main():
     p.add_argument("--oku", action="store_true", help="sayaçları bir kez okur, kaydetmez")
     p.add_argument("--durum", action="store_true", help="agent'ın durumunu yazar")
     p.add_argument("--eposta", metavar="ADRES", help="bu adrese deneme e-postası gönderir")
+    p.add_argument("--sms", metavar="NUMARA", help="bu numaraya deneme SMS'i gönderir")
     p.add_argument("--hizli", action="store_true", help="hazır dosyadaki saatleri beklemeden oynatır")
     s = p.parse_args()
     agent = Agent()
@@ -295,6 +310,14 @@ def main():
             print("Önce eposta_ayar.json dosyasını hazırla.")
         except OSError as h:
             print("E-posta gönderilemedi:", h)
+    elif s.sms:
+        try:
+            sms.gonder(sms.ayar_oku() or {}, [s.sms], "SU-NOBET deneme mesaji. Bu mesaj geldiyse acil uyarilar da gelir.")
+            print("Deneme SMS'i gönderildi:", s.sms)
+        except KeyError:
+            print("Önce sms_ayar.json dosyasını hazırla.")
+        except OSError as h:
+            print("SMS gönderilemedi:", h)
     elif s.durum:
         agent.durum()
     elif not agent.ayar:

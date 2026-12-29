@@ -1,20 +1,20 @@
-// Örnek tesisler, kişiler, sayaçlar ve uyarılar. Kişiler ve tesisler uydurmadır, sayaç modelleri gerçektir.
+// Örnek tesisler, kişiler, sayaçlar ve uyarılar. Tesisler ve yönetici dışındaki kişiler uydurmadır, sayaç modelleri gerçektir.
 // Uyarıların başlangıç saati, gelme süresi ve nedeni python/kurallar.py çıktısından alındı.
 
 // sinir: tesisin genel alarm sınırları (yazılmadıysa tipin başlangıç sınırları), tatiller: Aralık'ın kaçı
 const TESISLER = {
-  kampus: { ad: "Pilot Kampüs İstanbul", tip: "kampus", sehir: "İstanbul, Türkiye", davet: "KMP-7F4Q", acil: 500, hatirlat: 2, eposta: true, geceSessiz: true, tatiller: [] },
-  otel: { ad: "Pilot Otel Porto", tip: "otel", sehir: "Porto, Portekiz", davet: "OTL-2RJ9", acil: 700, hatirlat: 2, eposta: true, geceSessiz: false, tatiller: [1, 8, 25] },
+  kampus: { ad: "Pilot Kampüs İstanbul", tip: "kampus", sehir: "İstanbul, Türkiye", davet: "KMP-7F4Q", acil: 500, hatirlat: 2, eposta: true, sms: true, geceSessiz: true, tatiller: [] },
+  otel: { ad: "Pilot Otel Porto", tip: "otel", sehir: "Porto, Portekiz", davet: "OTL-2RJ9", acil: 700, hatirlat: 2, eposta: true, sms: true, geceSessiz: false, tatiller: [1, 8, 25] },
 };
 const TIPLER = { kampus: "Okul ya da kampüs", otel: "Otel ya da yurt", spor: "Spor tesisi" };
 
 const KISILER = [
-  { id: "nurten", ad: "Nurten Özkul", eposta: "nurten@kampus.example", rol: "yonetici", tesisler: ["kampus"], tel: "0500 000 10 01", son: "Bugün, 08.05", sifre: "demo1234" },
-  { id: "serkan", ad: "Serkan Toprak", eposta: "serkan@kampus.example", rol: "teknisyen", tesisler: ["kampus"], tel: "0500 000 10 02", son: "Bugün, 07.50", sifre: "demo1234" },
-  { id: "filiz", ad: "Filiz Günal", eposta: "filiz@kampus.example", rol: "teknisyen", tesisler: ["kampus"], tel: "0500 000 10 03", son: "25 Aralık, 16.40", sifre: "demo1234" },
-  { id: "ines", ad: "Inês Moreira", eposta: "ines@otel.example", rol: "yonetici", tesisler: ["otel"], tel: "+351 900 000 001", son: "Bugün, 08.10", sifre: "demo1234" },
-  { id: "paulo", ad: "Paulo Nunes", eposta: "paulo@otel.example", rol: "teknisyen", tesisler: ["otel"], tel: "+351 900 000 002", son: "26 Aralık, 02.00", sifre: "demo1234" },
-  { id: "levent", ad: "Levent Arıkan", eposta: "levent@suidaresi.example", rol: "izleyen", tesisler: ["kampus", "otel"], tel: "0500 000 10 09", son: "25 Aralık, 10.15", sifre: "demo1234" },
+  { id: "mert", ad: "Mert Şahin", eposta: "mert@kampus.example", rol: "yonetici", tesisler: ["kampus"], tel: "0500 000 10 01", son: "Bugün, 08.05", sifre: "beykent123." },
+  { id: "serkan", ad: "Serkan Toprak", eposta: "serkan@kampus.example", rol: "teknisyen", tesisler: ["kampus"], tel: "0500 000 10 02", son: "Bugün, 07.50", sifre: "beykent123." },
+  { id: "filiz", ad: "Filiz Günal", eposta: "filiz@kampus.example", rol: "teknisyen", tesisler: ["kampus"], tel: "0500 000 10 03", son: "25 Aralık, 16.40", sifre: "beykent123." },
+  { id: "ines", ad: "Inês Moreira", eposta: "ines@otel.example", rol: "yonetici", tesisler: ["otel"], tel: "+351 900 000 001", son: "Bugün, 08.10", sifre: "beykent123." },
+  { id: "paulo", ad: "Paulo Nunes", eposta: "paulo@otel.example", rol: "teknisyen", tesisler: ["otel"], tel: "+351 900 000 002", son: "26 Aralık, 02.00", sifre: "beykent123." },
+  { id: "levent", ad: "Levent Arıkan", eposta: "levent@suidaresi.example", rol: "izleyen", tesisler: ["kampus", "otel"], tel: "0500 000 10 09", son: "25 Aralık, 10.15", sifre: "beykent123." },
 ];
 
 // Desteklenen sayaçlar. Bilgiler üreticilerin belgelerinden alındı.
@@ -68,7 +68,7 @@ const UYARILAR = [
     neden: "Su 24 saat hiç kesilmedi. Normalde bu binada her gece kesilir.",
     kayitlar: [
       [0, "Uyarı kendiliğinden açıldı.", "", "2026-12-22 06:00"],
-      [1, "Serkan Toprak bakıyor.", "Nurten Özkul", "2026-12-22 08:45"],
+      [1, "Serkan Toprak bakıyor.", "Mert Şahin", "2026-12-22 08:45"],
       [2, "Tuvalette bir rezervuar kaçırıyor. Parça istendi.", "Serkan Toprak", "2026-12-22 10:40"],
     ],
   },
@@ -77,9 +77,9 @@ const UYARILAR = [
     neden: "Gece yarısı bir saatte 300 L aktı. Normalde o saatte su akmaz.",
     kayitlar: [
       [0, "Uyarı kendiliğinden açıldı.", "", "2026-12-23 01:00"],
-      [1, "Filiz Günal bakıyor.", "Nurten Özkul", "2026-12-23 08:10"],
+      [1, "Filiz Günal bakıyor.", "Mert Şahin", "2026-12-23 08:10"],
       [2, "Vana gece kapanmıyor, yenisi istendi.", "Filiz Günal", "2026-12-23 10:30"],
-      [3, "Kaçak onarıldı. Vana değişti.", "Nurten Özkul", "2026-12-25 11:00"],
+      [3, "Kaçak onarıldı. Vana değişti.", "Mert Şahin", "2026-12-25 11:00"],
     ],
   },
   {
@@ -87,9 +87,9 @@ const UYARILAR = [
     neden: "Sabaha karşı bir saatte 900 L aktı. Normalde o saatte su akmaz.",
     kayitlar: [
       [0, "Uyarı kendiliğinden açıldı.", "", "2026-12-22 06:00"],
-      [1, "Serkan Toprak bakıyor.", "Nurten Özkul", "2026-12-22 08:35"],
+      [1, "Serkan Toprak bakıyor.", "Mert Şahin", "2026-12-22 08:35"],
       [2, "Bodrumda boru patlamış, suyu kapattım.", "Serkan Toprak", "2026-12-22 13:00"],
-      [3, "Kaçak onarıldı. Boru yenilendi.", "Nurten Özkul", "2026-12-23 15:00"],
+      [3, "Kaçak onarıldı. Boru yenilendi.", "Mert Şahin", "2026-12-23 15:00"],
     ],
   },
   {
@@ -97,9 +97,9 @@ const UYARILAR = [
     neden: "Su kullanılan saatlerde sayaç 11 saat hiç dönmedi.",
     kayitlar: [
       [0, "Uyarı kendiliğinden açıldı.", "", "2026-12-21 19:00"],
-      [1, "Filiz Günal bakıyor.", "Nurten Özkul", "2026-12-22 08:20"],
+      [1, "Filiz Günal bakıyor.", "Mert Şahin", "2026-12-22 08:20"],
       [2, "Sayaç takılmış, yenisi istendi.", "Filiz Günal", "2026-12-22 10:30"],
-      [3, "Sayaç arızası. Sayaç değişti.", "Nurten Özkul", "2026-12-23 09:15"],
+      [3, "Sayaç arızası. Sayaç değişti.", "Mert Şahin", "2026-12-23 09:15"],
     ],
   },
   {

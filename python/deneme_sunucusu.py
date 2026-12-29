@@ -10,10 +10,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 YERLER = {"Kütüphane": "Bodrum, tesisat odası", "Mühendislik binası": "Bodrum, asansörün arkası", "Spor salonu": "Zemin kat, duşların yanı",
           "Bahçe sulama": "Ana kapının solundaki vana kutusu", "Yemekhane": "Mutfak girişi", "Rektörlük": "Zemin kat, temizlik odası"}
-YONETICI, TEKNISYEN = "nurten@kampus.example", "serkan@kampus.example"
+YONETICI, TEKNISYEN = "mert@kampus.example", "serkan@kampus.example"
+YONETICI_TEL, TEKNISYEN_TEL = "0500 000 10 01", "0500 000 10 02"
 ORNEK_SAYACLAR = [{"kod": f"KMP-{i:02d}", "ad": ad, "yer": yer, "tip": "kampus", "baglanti": "dosya", "dosya": "ornek_veri.csv",
-                   "haber": [YONETICI, TEKNISYEN]} for i, (ad, yer) in enumerate(YERLER.items(), 1)]
-BILDIRIM = {"eposta": True, "acil": 500, "gece_sessiz": True, "hatirlat": 2}
+                   "haber": [YONETICI, TEKNISYEN], "telefon": [YONETICI_TEL, TEKNISYEN_TEL]} for i, (ad, yer) in enumerate(YERLER.items(), 1)]
+BILDIRIM = {"eposta": True, "sms": True, "acil": 500, "gece_sessiz": True, "hatirlat": 2}
 
 
 class DenemeSunucusu:
@@ -21,7 +22,7 @@ class DenemeSunucusu:
         self.kodlar = {"K7Q2-M9XD": "KMP-A1"}        # kurulum kodu: agent adı
         self.anahtarlar = {}                          # anahtar: agent adı
         self.ayar = {"ayar_no": 1, "tesis": "Pilot Kampüs İstanbul", "sayaclar": sayaclar, "tatiller": [],
-                     "bildirim": dict(BILDIRIM), "yoneticiler": [YONETICI]}
+                     "bildirim": dict(BILDIRIM), "yoneticiler": [YONETICI], "yonetici_telefonlari": [YONETICI_TEL]}
         self.olcumler, self.uyarilar, self.tekrar = {}, [], 0
         self.acik = {}                                # sayaçların kapanmamış uyarısı
         sunucu = self

@@ -8,7 +8,7 @@ Mert Şahin, Beykent Üniversitesi Yazılım Mühendisliği
 
 Üç parçası var:
 
-- **Agent** (`python/agent.py`): Sayacın yanındaki küçük bilgisayarda çalışır. Sayacı okur, beş kurala bakar, ölçümü sunucuya, uyarıyı e-postayla gönderir. Sayacın içine bir şey kurulmaz.
+- **Agent** (`python/agent.py`): Sayacın yanındaki küçük bilgisayarda çalışır. Sayacı okur, beş kurala bakar, ölçümü sunucuya, uyarıyı e-postayla, acil olanı SMS ile de gönderir. Sayacın içine bir şey kurulmaz.
 - **Web uygulaması**: Kayıt olma, uyarılar, müdahale kaydı, sayaçlar, sayaç başına alarm ayarı, kişiler ve rapor.
 - **Belgeler** (`belgeler` klasörü): Kullanım kılavuzu, runbook ve proje raporu.
 
@@ -16,16 +16,16 @@ Mert Şahin, Beykent Üniversitesi Yazılım Mühendisliği
 
 Adresi: https://su-nobet.web.app
 
-Kurulum gerekmez, `index.html` dosyası tarayıcıda da açılır. Kayıt olunabilir ya da hazır hesaplardan biriyle girilebilir. Hepsinin şifresi `demo1234`.
+Kurulum gerekmez, `index.html` dosyası tarayıcıda da açılır. Kayıt olunabilir ya da hazır hesaplardan biriyle girilebilir. Hepsinin şifresi `beykent123.` (sondaki nokta da şifreye dahil).
 
 | Kullanıcı adı | Rol | Tesis |
 |---|---|---|
-| nurten | Yönetici | Kampüs |
+| mert | Yönetici | Kampüs |
 | serkan | Teknisyen | Kampüs |
 | ines | Yönetici | Otel |
 | levent | Su idaresi | Kampüs ve otel |
 
-Kişiler ve tesisler uydurmadır. Yazılanlar kullanılan tarayıcıda saklanır, Yardım sayfasından hepsi silinebilir. Sağ alttaki "1 saat ilerlet" düğmesi yeni uyarıların nasıl geldiğini gösterir.
+Tesisler ve olaylar uydurmadır, yönetici hesabında kendi adım var. Yazılanlar kullanılan tarayıcıda saklanır, Yardım sayfasından hepsi silinebilir. Sağ alttaki "1 saat ilerlet" düğmesi yeni uyarıların nasıl geldiğini gösterir.
 
 Yayına alma: `firebase deploy --only hosting --project su-nobet`
 
@@ -39,16 +39,17 @@ python3 testler.py                     rapordaki TV-01, 02, 03, 04, 10, 11 ve 14
 python3 karsilastirma.py               10 senaryoda basit günlük yöntemle karşılaştırma
 ```
 
-Agent'ı bilgisayarda denemek için üç ayrı pencere açılır:
+Agent'ı bilgisayarda denemek için dört ayrı pencere açılır:
 
 ```
 python3 deneme_sunucusu.py             Firebase yerine çalışan küçük sunucu
 python3 sahte_posta.py                 gelen e-postayı ekrana yazan posta sunucusu
+python3 sahte_sms.py                   gelen SMS'i ekrana yazan SMS servisi
 python3 agent.py --kur K7Q2-M9XD       bir kez, eşleşmek için
 python3 agent.py --hizli               örnek dosyadaki 28 günü beklemeden oynatır
 ```
 
-E-posta ayarı için `eposta_ayar.ornek.json` dosyası `eposta_ayar.json` adıyla kopyalanır. Denemede `"sunucu": "localhost"` ve `"port": 2525`, gerçek gönderimde Gmail'in uygulama şifresi yazılır. Bu dosya depoya konmaz.
+E-posta ayarı için `eposta_ayar.ornek.json` dosyası `eposta_ayar.json` adıyla kopyalanır. Denemede `"sunucu": "localhost"` ve `"port": 2525`, gerçek gönderimde Gmail'in uygulama şifresi yazılır. SMS için de `sms_ayar.ornek.json` dosyası `sms_ayar.json` adıyla kopyalanır. SMS göndermek ücretli bir servis istediği için bu kısım yalnızca `sahte_sms.py` ile denendi. Bu iki dosya depoya konmaz.
 
 ### Hazır veriler
 
@@ -60,7 +61,14 @@ E-posta ayarı için `eposta_ayar.ornek.json` dosyası `eposta_ayar.json` adıyl
 - Firestore ve Firebase Authentication bağlantısı yok. Web uygulaması ve agent ayrı ayrı çalışıyor.
 - Gerçek sayaçla deneme yapılmadı. Agent hazır ölçüm dosyasıyla, sayaç gibi cevap veren bir programla ve internetteki örnek sayaç mesajlarıyla denendi.
 - Kablosuz M-Bus okuma yok, yalnızca mesajı çözme kısmı var.
-- Web uygulamasından gerçek e-posta gitmiyor, gidecek olan e-posta ekranda gösteriliyor. Dosya yükleme sayfası da gösterim için.
+- Web uygulamasından gerçek e-posta ve SMS gitmiyor, gidecek olan mesaj ekranda gösteriliyor. Dosya yükleme sayfası da gösterim için.
+
+## İleride eklenecekler
+
+- Mobil uygulama (Android ve iOS): teknisyen uyarıyı telefonuna gelen bildirimden açacak, yaptığı işin fotoğrafını ekleyebilecek
+- LoRaWAN'lı sayaçların okunması
+- Büyük kaçakta vananın uzaktan kapatılması
+- Gerçek bir tesiste deneme
 
 ## Dosyalar
 
