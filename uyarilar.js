@@ -58,6 +58,8 @@ function ustMenu(ekran) {
               <div class="kalin">${temiz(ben.ad)}</div>
               <p class="kucuk gri">${ROL[ben.rol]}<br>${ben.tesisler.map((t) => temiz(TESISLER[t].ad)).join(", ")}</p>
               <a class="link" href="#hesabim">Hesabım</a>
+              <a class="link" href="#yardim">Yardım</a>
+              ${BELGELER.map((b) => `<a class="link" href="belgeler/${b.dosya}" target="_blank">${b.ad}<span class="kucuk gri">PDF</span></a>`).join("")}
               <button class="link" onclick="cikisYap()">Çıkış yap</button>
             </div>
           </details>
