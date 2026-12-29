@@ -10,7 +10,7 @@ Mert Şahin, Beykent Üniversitesi Yazılım Mühendisliği
 
 - **Agent** (`python/agent.py`): Sayacın yanındaki küçük bilgisayarda çalışır. Sayacı okur, beş kurala bakar, ölçümü sunucuya, uyarıyı e-postayla, acil olanı SMS ile de gönderir. Sayacın içine bir şey kurulmaz.
 - **Web uygulaması**: Kayıt olma, uyarılar, müdahale kaydı, sayaçlar, sayaç başına alarm ayarı, kişiler ve rapor.
-- **Belgeler** (`belgeler` klasörü): Kullanım kılavuzu, runbook ve proje raporu.
+- **Belgeler** (`belgeler` klasörü): Kullanım kılavuzu ve runbook.
 
 ## Web uygulaması
 

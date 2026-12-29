@@ -3,7 +3,6 @@
 const BELGELER = [
   { ad: "Kullanım kılavuzu", yazi: "Kayıt olma, sayaç ekleme, alarm ayarı, uyarı gelince yapılacaklar", dosya: "kullanim_kilavuzu.pdf", simge: "kitapcik" },
   { ad: "Runbook", yazi: "Bir şey bozulunca sırayla ne yapılacağı: agent, internet, sayaç, yanlış alarm", dosya: "runbook.pdf", simge: "canta" },
-  { ad: "Proje raporu", yazi: "Projenin amacı, tasarımı, denemeleri ve planı", dosya: "proje_raporu.pdf", simge: "pdf" },
 ];
 
 const SORULAR = [
