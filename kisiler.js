@@ -218,6 +218,13 @@ function hesabimEkrani() {
         </div>
         <div class="dugmeler alt-kart"><button class="dugme" onclick="sifreDegistir()">Şifreyi değiştir</button><span id="sifre-sonuc" role="status"></span></div>
       </div>
+      <div class="kart bosluklu alt-kart">
+        <h3>Gösterim</h3>
+        <div class="ayar">
+          <label for="ornek-saat"><span class="kalin">Örnek saat</span><span class="kucuk gri">Sağ alttaki “1 saat ilerlet” kutusu görünsün</span></label>
+          ${anahtar("ornek-saat", !saatGizli, "Örnek saat", 'onchange="saatiGoster(this.checked)"')}
+        </div>
+      </div>
     </div>`;
 }
 

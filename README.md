@@ -25,7 +25,7 @@ Kurulum gerekmez, `index.html` dosyası tarayıcıda da açılır. Kayıt olunab
 | ines | Yönetici | Otel |
 | levent | Su idaresi | Kampüs ve otel |
 
-Tesisler ve olaylar uydurmadır, yönetici hesabında kendi adım var. Yazılanlar kullanılan tarayıcıda saklanır, Yardım sayfasından hepsi silinebilir. Sağ alttaki "1 saat ilerlet" düğmesi yeni uyarıların nasıl geldiğini gösterir.
+Tesisler ve olaylar uydurmadır, yönetici hesabında kendi adım var. Yazılanlar kullanılan tarayıcıda saklanır, Yardım sayfasından hepsi silinebilir. Sağ alttaki "1 saat ilerlet" düğmesi yeni uyarıların nasıl geldiğini gösterir. Bu kutu Hesabım sayfasından kapatılıp açılabilir.
 
 Yayına alma: `firebase deploy --only hosting --project su-nobet`
 

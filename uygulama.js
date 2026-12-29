@@ -68,7 +68,7 @@ function saatIlerlet() {
 
 // Sağ alttaki kutu: örnek saat ve az önce gelen uyarılar
 function saatKutusu() {
-  if (!ben || ben.ilkGiris) return "";
+  if (!ben || ben.ilkGiris || saatGizli) return "";
   const sessiz = (u) => haberSaati(suAn, acilMi(u), sayacBul(u.sayac).tesis) > suAn;
   const benimki = yeniGelenler.filter((u) => !sessiz(u) && benimUyarilarim().includes(u));
   return `
@@ -77,6 +77,14 @@ function saatKutusu() {
       <span>Örnek saat <b>${ikiHane(suAn % 24)}.${ikiHane(dakika)}</b></span>
       <button onclick="saatIlerlet()" ${suAn >= SON_SAAT ? "disabled" : ""}>${suAn >= SON_SAAT ? "Örnek veri bitti" : "1 saat ilerlet"}</button>
     </div>`;
+}
+
+// Hesabım sayfasındaki anahtar kutuyu açar ya da kapatır
+function saatiGoster(acik) {
+  saatGizli = !acik;
+  yeniGelenler = [];
+  kaydet();
+  kutu("saat").innerHTML = saatKutusu();
 }
 
 

@@ -15,6 +15,7 @@ let soru = false;                        // silme ya da kapatma onayı soruluyor
 let devret = false;                      // iş başka birine mi veriliyor
 let bitti = false;                       // form gönderildi mi
 let verilen = null;                      // yeni verilen kullanıcı adı ve şifre
+let saatGizli = false;                   // örnek saat kutusu Hesabım sayfasından kapatıldı mı
 
 
 // ---------- Tarayıcıya kaydetme ----------
@@ -25,7 +26,7 @@ const DEPO = "su-nobet-2";
 function kaydet() {
   const yeniOlcumler = {};
   SAYACLAR.filter((s) => s.eklenen || s.yenidenBaglandi).forEach((s) => { yeniOlcumler[s.id] = OLCUMLER[s.id]; });
-  const veri = { TESISLER, KISILER, AGENTLAR, SAYACLAR, UYARILAR, yeniOlcumler, suAn, dakika, ben: ben && ben.id };
+  const veri = { TESISLER, KISILER, AGENTLAR, SAYACLAR, UYARILAR, yeniOlcumler, suAn, dakika, saatGizli, ben: ben && ben.id };
   try { localStorage.setItem(DEPO, JSON.stringify(veri)); } catch (e) { /* tarayıcı izin vermiyorsa kaydedilmez */ }
 }
 
@@ -39,6 +40,7 @@ function kayittanAl() {
     .forEach(([liste, kayitli]) => liste.splice(0, liste.length, ...kayitli));
   suAn = veri.suAn;
   dakika = veri.dakika;
+  saatGizli = Boolean(veri.saatGizli);
   ben = kisiBul(veri.ben) || null;
 }
 
