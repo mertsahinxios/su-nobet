@@ -1,0 +1,16 @@
+# Agent'ı Raspberry Pi açılınca kendiliğinden başlatır.
+# sudo cp su-nobet-agent.service /etc/systemd/system/
+# sudo systemctl enable --now su-nobet-agent
+[Unit]
+Description=SU-NOBET agent
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/su-nobet/python
+ExecStart=/usr/bin/python3 -u agent.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
